@@ -9,11 +9,21 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        arch: [x64, x86]
+        arch: [x64, x86, arm64]
         configuration: [Release, Debug]
         exclude:
           - os: macos-latest
             arch: x86
+          # Linux + Windows arm64 cross-compile would require additional
+          # cross-rootfs / arm64 toolchain wiring that the existing matrix
+          # doesn't yet set up. Adding macOS arm64 alone is enough to unblock
+          # BepInEx's macos-arm64 distributions; Linux/Windows arm64 are
+          # tracked separately and can be enabled by removing these excludes
+          # once the corresponding rootfs steps land.
+          - os: ubuntu-latest
+            arch: arm64
+          - os: windows-latest
+            arch: arm64
     steps:
       - id: set-vars
         uses: actions/github-script@v6
